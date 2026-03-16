@@ -16,9 +16,11 @@ services:
       - key: ALERTS_ON
         value: "true"
       - key: PUBLIC_URL
-        value: ""   # Render fills this automatically
+        value: ""   # Optional: set to your custom domain (or rely on RENDER_EXTERNAL_URL)
       - key: HTTPS
         value: "true"
+      - key: DB_PATH
+        value: "/data/parking.db"
     disk:
       name: parking-data
       mountPath: /data

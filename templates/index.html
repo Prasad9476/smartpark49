@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#00d68f" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>{{ college }} – SmartPark</title>
+    <style>
+      :root{--bg:#070d19;--card:#0f172a;--accent:#00d68f;--muted:#94a3b8;--text:#e2e8f0}
+      *{box-sizing:border-box}
+      body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(1200px 700px at 20% 10%, #122044, var(--bg));color:var(--text)}
+      .wrap{max-width:980px;margin:0 auto;padding:28px 18px}
+      .header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+      .brand{display:flex;align-items:center;gap:12px}
+      .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#22c55e);display:grid;place-items:center;color:#04110e;font-weight:800}
+      .title{line-height:1.1}
+      .title h1{margin:0;font-size:20px}
+      .title p{margin:2px 0 0;color:var(--muted);font-size:12px}
+      .pill{background:rgba(0,214,143,.12);border:1px solid rgba(0,214,143,.25);color:var(--accent);padding:8px 12px;border-radius:999px;text-decoration:none;font-weight:600;font-size:13px}
+      .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:22px}
+      @media(min-width:840px){.grid{grid-template-columns:1.2fr .8fr}}
+      .card{background:rgba(15,23,42,.86);border:1px solid rgba(148,163,184,.14);border-radius:18px;padding:18px}
+      .card h2{margin:0 0 10px;font-size:16px}
+      .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+      .stat{display:flex;gap:10px;flex-wrap:wrap}
+      .chip{padding:7px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.16);color:var(--muted);font-size:12px}
+      .chip strong{color:var(--text)}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:14px;border:1px solid rgba(148,163,184,.16);background:rgba(226,232,240,.06);color:var(--text);text-decoration:none;font-weight:650}
+      .btn.primary{background:linear-gradient(135deg, rgba(0,214,143,.2), rgba(34,197,94,.14));border-color:rgba(0,214,143,.28)}
+      .muted{color:var(--muted);font-size:13px;line-height:1.5}
+      pre{white-space:pre-wrap;background:rgba(2,6,23,.6);border:1px solid rgba(148,163,184,.14);border-radius:14px;padding:12px;color:#cbd5e1;font-size:12px}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header">
+        <div class="brand">
+          <div class="logo">P</div>
+          <div class="title">
+            <h1>{{ college }} – SmartPark</h1>
+            <p>Backend is running. Use the API endpoints or open the QR page.</p>
+          </div>
+        </div>
+        <a class="pill" href="/qr">Open QR</a>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Status</h2>
+          <div class="row">
+            <div class="stat" id="stats">
+              <span class="chip"><strong>Loading…</strong></span>
+            </div>
+            <a class="btn primary" href="/qr">Share</a>
+          </div>
+          <p class="muted" style="margin-top:12px">
+            Tip: if you deploy on Render, set <code>PUBLIC_URL</code> or rely on <code>RENDER_EXTERNAL_URL</code> for QR generation.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Quick API test</h2>
+          <p class="muted">Open these endpoints:</p>
+          <pre>
+GET /api/slots
+GET /api/slots/stats
+GET /api/whoami
+          </pre>
+          <a class="btn" href="/api/slots/stats" target="_blank" rel="noreferrer">Open /api/slots/stats</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(()=>{});
+      }
+      fetch('/api/slots/stats')
+        .then(r=>r.json())
+        .then(s=>{
+          const el = document.getElementById('stats');
+          el.innerHTML = '';
+          const items = [
+            ['Total', s.total],
+            ['Empty', s.empty],
+            ['Booked', s.booked],
+            ['Occupied', s.occupied],
+            ['Unauthorized', s.unauthorized],
+          ];
+          for (const [k,v] of items) {
+            const chip = document.createElement('span');
+            chip.className = 'chip';
+            chip.innerHTML = `<strong>${k}:</strong> ${v}`;
+            el.appendChild(chip);
+          }
+        })
+        .catch(()=>{});
+    </script>
+  </body>
+</html>
+

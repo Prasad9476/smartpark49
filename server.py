@@ -36,6 +36,7 @@ PORT                = int(os.environ.get("PORT", "5000"))
 
 # Public URL used in QR code (set this on Render/cloud, leave blank for auto-detect)
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "")
+RENDER_EXTERNAL_URL = os.environ.get("RENDER_EXTERNAL_URL", "")
 
 # ── OpenCV ────────────────────────────────────────────────────
 try:
@@ -85,6 +86,8 @@ def get_local_ip():
 def get_app_url():
     if PUBLIC_URL:
         return PUBLIC_URL.rstrip("/")
+    if RENDER_EXTERNAL_URL:
+        return RENDER_EXTERNAL_URL.rstrip("/")
     return "http://" + get_local_ip() + ":" + str(PORT)
 
 # =================================================================
@@ -257,6 +260,13 @@ def init_db():
         c.execute("INSERT OR IGNORE INTO slots(name) VALUES(?)", ("S" + str(n).zfill(2),))
     c.commit(); c.close()
     print("[DB] Ready – " + str(TOTAL_SLOTS) + " slots (S01–S" + str(TOTAL_SLOTS).zfill(2) + ")")
+
+# Gunicorn imports `server:app` and does not execute `__main__`.
+# Initialize the database on import so the service boots reliably.
+try:
+    init_db()
+except Exception as _e:
+    print("[DB-ERR] " + str(_e))
 
 # =================================================================
 #  EMAIL
@@ -716,8 +726,7 @@ def _expiry_checker():
 # =================================================================
 
 if __name__ == "__main__":
-    init_db()
-    threading.Thread(target=_expiry_checker,daemon=True).start()
+    threading.Thread(target=_expiry_checker, daemon=True).start()
     url = get_app_url()
     print("="*60)
     print("  " + COLLEGE_NAME + " – Smart Parking System")
